@@ -1,0 +1,42 @@
+# Render Blueprint for the Mock CAWI Survey.
+#
+# This is a pure client-side Vite SPA, so it should be deployed as a Render
+# Static Site (CDN, no server process). That removes the 512 MB runtime memory
+# limit that a Web Service / Docker container hits on the free plan.
+#
+# If the repository root is not this project folder, set `rootDir` below to the
+# project path (e.g. LynkSample/LynkSampleCode/cawi-mock-survey).
+services:
+  - type: web
+    name: cawi-mock-survey
+    runtime: static
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    routes:
+      # SPA history fallback (App.jsx uses pushState for /survey/:id)
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache, no-store, must-revalidate
+    envVars:
+      # Vite inlines these at build time. Values match .env.example / Dockerfile.
+      - key: VITE_LYNKSAMPLE_DEV_API_URL
+        value: https://dev-api.lynksample.com
+      - key: VITE_WEBSAMP_STATUS_BASE_URL
+        value: https://api.in.websamp.com/api/v1/status
+      - key: VITE_SAMPLE_ALLOCATION_ID
+        value: 6af4b0c382af2c7854a1c734
+      - key: VITE_SAMPLE_RESPONDENT_UID
+        value: "34983998"
+      - key: VITE_EXTRA_ALLOWED_HOSTS
+        value: ""
+      - key: VITE_ALLOW_PROD_TRAFFIC
+        value: "false"
+      - key: NODE_VERSION
+        value: "20"
