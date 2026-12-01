@@ -830,13 +830,13 @@ export const SURVEY_DEFINITIONS = [
   },
 
   // ─────────────────────────────────────────────────────────────
-  // 5. Qualtrics-Style Hidden-Input & ARIA Survey (English)
+  // 5. Qualtrics-Style JFE Hidden-Input, Matrix & ARIA Survey (English)
   // ─────────────────────────────────────────────────────────────
   {
     id: 'mock-qualtrics-001',
-    title: 'Qualtrics-Style Hidden-Input & ARIA Survey',
+    title: 'Qualtrics JFE Hidden-Input, Matrix & Multi-Select Survey',
     description:
-      'Mimics Qualtrics visually hidden radio/checkbox inputs (opacity: 0, 0x0 size, numeric values) and pure ARIA widgets (radiogroup, combobox) to verify QualiSync DOM capture.',
+      'Mimics Qualtrics JFE dual-label hidden radios, matrix grid tables, multi-select checkboxes with unique names + value="Selected", and pure ARIA widgets.',
     status: 'active',
     estimatedLoi: 5,
     targetAudience: 'QA & Extension DOM Capture Testing',
@@ -846,19 +846,7 @@ export const SURVEY_DEFINITIONS = [
     domMode: 'qualtrics',
     questions: [
       {
-        id: 'QID1',
-        type: 'single',
-        renderMode: 'qualtrics_hidden',
-        required: true,
-        text: 'Which of the following best describes your gender identity?',
-        options: [
-          { value: '1', label: 'Man' },
-          { value: '2', label: 'Woman' },
-          { value: '3', label: 'Not Listed' },
-        ],
-      },
-      {
-        id: 'QID2',
+        id: 'QID4511',
         type: 'single',
         renderMode: 'qualtrics_hidden',
         required: true,
@@ -869,13 +857,11 @@ export const SURVEY_DEFINITIONS = [
           { value: '3', label: 'High school diploma or equivalent, no further schooling' },
           { value: '4', label: 'Technical or vocational school after high school' },
           { value: '5', label: 'Some college, no degree' },
-          { value: '6', label: "Associate's or two-year college degree" },
-          { value: '7', label: 'Four-year college degree' },
-          { value: '8', label: 'Graduate or professional school after college, no degree' },
+          { value: '6', label: 'Graduate or professional degree' },
         ],
       },
       {
-        id: 'QID3',
+        id: 'QID4363',
         type: 'single',
         renderMode: 'qualtrics_hidden',
         required: true,
@@ -892,17 +878,40 @@ export const SURVEY_DEFINITIONS = [
         ],
       },
       {
-        id: 'QID4',
+        id: 'QID4614',
+        type: 'matrix',
+        renderMode: 'qualtrics_matrix',
+        required: true,
+        text: 'How often do you...',
+        columns: [
+          { value: '4', label: 'Several times a day' },
+          { value: '5', label: 'About once a day' },
+          { value: '6', label: 'A few times a week' },
+          { value: '7', label: 'About once a week' },
+          { value: '8', label: 'About once a month or less often' },
+          { value: '9', label: 'I do not have an account or do not use' },
+        ],
+        rows: [
+          { id: '21', label: 'Use Hulu' },
+          { id: '61', label: 'Use KTXU-TV (Juneau)' },
+          { id: '4', label: 'Use Facebook' },
+          { id: '96', label: 'Use ChatGPT' },
+        ],
+      },
+      {
+        id: 'QID4743',
         type: 'multiple',
         renderMode: 'qualtrics_hidden',
         required: true,
-        text: 'Which airlines have you flown in the past 12 months? (Select all that apply)',
+        text: "Which categories do your clients' businesses fall into? Select all that apply.",
         options: [
-          { value: '1', label: 'Delta Air Lines' },
-          { value: '2', label: 'United Airlines' },
-          { value: '3', label: 'American Airlines' },
-          { value: '4', label: 'Southwest Airlines' },
-          { value: '5', label: 'None of the above' },
+          { value: '1', label: 'Consumer packaged goods (food, beverage, household)' },
+          { value: '2', label: 'Wine and spirits' },
+          { value: '3', label: 'News, finance and wealth' },
+          { value: '4', label: 'Travel and hospitality' },
+          { value: '5', label: 'Automotive' },
+          { value: '6', label: 'Education and learning' },
+          { value: '7', label: 'B2B and business services' },
         ],
       },
       {

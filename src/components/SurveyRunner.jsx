@@ -25,6 +25,7 @@ import {
 const TYPE_LABELS = {
   single: 'Single choice',
   multiple: 'Multiple choice',
+  matrix: 'Matrix grid',
   open: 'Open-ended response',
   numeric: 'Numeric input',
   rating: 'Rating scale',
@@ -35,6 +36,7 @@ const buildInitialAnswers = (definition, draft) => {
   const base = {};
   definition.questions.forEach((q) => {
     if (q.type === 'multiple') base[q.id] = [];
+    else if (q.type === 'matrix') base[q.id] = {};
     else if (q.type === 'rating') base[q.id] = Math.round((q.min + q.max) / 2);
     else base[q.id] = '';
   });
@@ -46,6 +48,12 @@ const isAnswered = (question, value) => {
   switch (question.type) {
     case 'multiple':
       return Array.isArray(value) && value.length > 0;
+    case 'matrix':
+      return (
+        Boolean(value) &&
+        typeof value === 'object' &&
+        (question.rows || []).every((r) => Boolean(value[r.id]))
+      );
     case 'open':
       return typeof value === 'string' && value.trim().length > 0;
     case 'numeric':
@@ -223,8 +231,8 @@ export default function SurveyRunner({ survey, definition, context, devApiUrl, o
                 <input
                   id={optionId}
                   type={isMultiple ? 'checkbox' : 'radio'}
-                  name={`QR~${question.id}`}
-                  value={opt.value}
+                  name={isMultiple ? optionId : `QR~${question.id}`}
+                  value={isMultiple ? 'Selected' : opt.value}
                   checked={checked}
                   onChange={() => (isMultiple ? toggleMultiple(opt.value) : updateAnswer(opt.value))}
                   style={{
@@ -236,6 +244,13 @@ export default function SurveyRunner({ survey, definition, context, devApiUrl, o
                     padding: 0,
                     pointerEvents: 'none',
                   }}
+                />
+                {/* Empty Qualtrics JFE icon label placed before text label */}
+                <label
+                  htmlFor={optionId}
+                  className={isMultiple ? 'q-checkbox' : 'q-radio'}
+                  aria-hidden="true"
+                  style={{ display: 'none' }}
                 />
                 <label
                   htmlFor={optionId}
@@ -259,6 +274,102 @@ export default function SurveyRunner({ survey, definition, context, devApiUrl, o
             );
           })}
         </ul>
+      );
+    }
+
+    if (question.renderMode === 'qualtrics_matrix') {
+      const rowAnswers = answers[question.id] && typeof answers[question.id] === 'object' ? answers[question.id] : {};
+      const cols = question.columns || [];
+      const rows = question.rows || [];
+      return (
+        <div style={{ overflowX: 'auto' }}>
+          <table className="ChoiceStructure" style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13.5 }}>
+            <thead>
+              <tr>
+                <th style={{ textAlign: 'left', padding: '10px 8px', width: '28%' }} />
+                {cols.map((col) => (
+                  <th
+                    key={col.value}
+                    style={{
+                      textAlign: 'center',
+                      padding: '10px 6px',
+                      fontWeight: 500,
+                      color: '#334155',
+                      verticalAlign: 'bottom',
+                      fontSize: 12.5,
+                    }}
+                  >
+                    {col.label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rIdx) => {
+                const selectedVal = rowAnswers[row.id];
+                return (
+                  <tr
+                    key={row.id}
+                    className="ChoiceRow"
+                    style={{ background: rIdx % 2 === 1 ? '#f1f5f9' : '#ffffff' }}
+                  >
+                    <th
+                      scope="row"
+                      style={{
+                        textAlign: 'left',
+                        padding: '12px 10px',
+                        fontWeight: 400,
+                        color: '#1e293b',
+                      }}
+                    >
+                      <span className="statement">{row.label}</span>
+                    </th>
+                    {cols.map((col) => {
+                      const cellId = `QR~${question.id}~${row.id}~${col.value}`;
+                      const checked = selectedVal === col.value;
+                      return (
+                        <td key={col.value} style={{ textAlign: 'center', padding: '10px 6px', position: 'relative' }}>
+                          <input
+                            id={cellId}
+                            type="radio"
+                            name={`QR~${question.id}~${row.id}`}
+                            value={col.value}
+                            checked={checked}
+                            onChange={() => updateAnswer({ ...rowAnswers, [row.id]: col.value })}
+                            style={{
+                              position: 'absolute',
+                              opacity: 0,
+                              width: 0,
+                              height: 0,
+                              margin: 0,
+                              padding: 0,
+                              pointerEvents: 'none',
+                            }}
+                          />
+                          <label
+                            htmlFor={cellId}
+                            className="q-radio"
+                            title={col.label}
+                            style={{
+                              display: 'inline-block',
+                              width: 18,
+                              height: 18,
+                              borderRadius: '50%',
+                              border: checked ? '5px solid #0073b7' : '2px solid #0073b7',
+                              background: '#ffffff',
+                              cursor: 'pointer',
+                              boxSizing: 'border-box',
+                            }}
+                          />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       );
     }
 
